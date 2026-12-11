@@ -31,6 +31,11 @@ const CSS = `
 .${P}-link:hover{background:rgba(255,255,255,.1)}
 .${P}-link-title{font-weight:600;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .${P}-link-url{font-size:11px;color:#8d8d97;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.${P}-wrap a.${P}-link,.${P}-wrap a.${P}-link:link,.${P}-wrap a.${P}-link:visited,.${P}-wrap a.${P}-link .${P}-link-title{color:#e8e8ea;text-decoration:none}
+.${P}-wrap a.${P}-link .${P}-link-url{color:#8d8d97}
+.${P}-iconbtn{display:flex;align-items:center;justify-content:center;width:36px;height:36px;flex:none;border-radius:9px;background:rgba(255,255,255,.08);color:#c9c9d1;cursor:pointer}
+.${P}-iconbtn:hover{background:rgba(255,255,255,.14);color:#fff}
+.${P}-iconbtn svg{width:18px;height:18px;display:block}
 .${P}-foot{border-top:1px solid rgba(255,255,255,.07);padding:10px}
 .${P}-row{display:flex;gap:8px;align-items:flex-end}
 .${P}-input{flex:1;min-height:36px;max-height:110px;padding:8px 10px;border-radius:9px;background:#23232a;outline:none;resize:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
@@ -59,6 +64,23 @@ function el(tag, cls, text) {
   if (cls) n.className = cls.split(' ').map((c) => `${P}-${c}`).join(' ');
   if (text !== undefined) n.textContent = text;
   return n;
+}
+
+function shareIcon() {
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('fill', 'none');
+  svg.setAttribute('stroke', 'currentColor');
+  svg.setAttribute('stroke-width', '2');
+  svg.setAttribute('stroke-linecap', 'round');
+  svg.setAttribute('stroke-linejoin', 'round');
+  ['M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71', 'M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71'].forEach((d) => {
+    const path = document.createElementNS(ns, 'path');
+    path.setAttribute('d', d);
+    svg.append(path);
+  });
+  return svg;
 }
 
 function inviteCode() {
@@ -361,17 +383,15 @@ module.exports = function chatWidget({ api }) {
       composer.addEventListener('keypress', (e) => e.stopPropagation());
     }
     const submit = () => { const v = composer.value.trim(); if (!v) return; composer.value = ''; send(v.slice(0, 4000)); };
-    const share = el('div', 'btn2', 'Share page');
-    share.title = 'Share the page you’re on';
+    const share = el('div', 'iconbtn');
+    share.title = 'Share this page';
+    share.setAttribute('aria-label', 'Share this page');
+    share.append(shareIcon());
     share.onclick = () => send(null, { url: location.href.slice(0, 2000), title: (document.title || location.hostname).slice(0, 300) });
     const sendBtn = el('div', 'btn', 'Send');
     sendBtn.onclick = submit;
-    row.append(composer, sendBtn);
+    row.append(share, composer, sendBtn);
     foot.append(row);
-    const row2 = el('div', 'row');
-    row2.style.marginTop = '8px';
-    row2.append(share);
-    foot.append(row2);
     panel.append(foot);
     if (s.menu) {
       const m = el('div', 'menu');
@@ -520,7 +540,21 @@ module.exports = function chatWidget({ api }) {
   api.cleanup(() => clearInterval(tick));
 
   render();
+  // A shim made global keeps its data in a store shared by every site. The first
+  // time it runs on a site that still holds the old per-site values, copy them.
+  async function carryOver() {
+    if (!(api.storage && api.storage.global)) return;
+    try {
+      if (await api.storage.global.get(`${P}:name`)) return;
+      for (const k of ['name', 'joined', 'lastRead', 'hidden']) {
+        const v = await api.storage.get(`${P}:${k}`);
+        if (v !== null && v !== undefined) await api.storage.global.set(`${P}:${k}`, v);
+      }
+    } catch (e) {}
+  }
+
   (async () => {
+    await carryOver();
     const [name, joined, lastRead, hidden] = await Promise.all([get('name', ''), get('joined', []), get('lastRead', {}), get('hidden', [])]);
     if (dead) return;
     s.name = typeof name === 'string' ? name : '';

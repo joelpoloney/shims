@@ -2,7 +2,7 @@
 
 Web chat puts a small chat in the corner of a website, for you and your friends. Rooms can be pinned to a site or to one page, so the room for your fantasy football league shows up first on that league's page. Messages arrive within about a second.
 
-It is a Shim *shim*: a change Shim makes to a site, only in your own browser. The messages live in a Supabase project your group owns. Nothing runs on a server of mine.
+It is a global Shim *shim*: a change Shim makes to every site you visit, only in your own browser. The messages live in a Supabase project your group owns. Nothing runs on a server of mine.
 
 ## What it does
 
@@ -10,7 +10,7 @@ It is a Shim *shim*: a change Shim makes to a site, only in your own browser. Th
 - **Share the page you're on.** One button posts the page's title and link into a room.
 - **Invite codes.** Each room has a code. Friends paste it to join.
 - **Unread counts** on the chat button and on each room.
-- **Out of the way.** It stays a small button until you open it, it doesn't show on pages with a password field, and you can hide it on any site. Alt+Shift+C brings it back there.
+- **Out of the way.** It stays a small button until you open it, it doesn't show on pages with a password field, and you can hide it on any site. Alt+Shift+C brings it back there. (Shim's import review flags the password check: the widget only looks for such a field to hide itself, and never reads one.)
 - **No "who's online".** Nobody sees which sites you visit. Your friends see only the messages you send.
 
 ## Install
@@ -18,8 +18,6 @@ It is a Shim *shim*: a change Shim makes to a site, only in your own browser. Th
 1. Install [Shim](https://shimbrowser.com). Live messages need a version newer than 0.8.0. On 0.8.0 the chat says it can't stay live yet.
 2. Download [`web-chat.shim`](web-chat.shim) from this folder.
 3. In Shim, open the Library, choose **Import**, and pick the file.
-
-As shipped, it runs on Hacker News. To use it on other sites, open it in Shim's sidebar and ask for them, or make it a global shim so it runs everywhere.
 
 ## Set up a chat server
 
@@ -33,7 +31,7 @@ There are no accounts. Everyone holding the key can read every room on that serv
 
 ## Change it
 
-The source is in [`src/`](src): `shim.json` declares the rule and the database connection, and `handlers/chatWidget.js` is the whole widget, plain JavaScript with no build step.
+The source is in [`src/`](src): `shim.json` declares the rule and the database connection, and `handlers/chatWidget.js` is the whole widget, plain JavaScript with no build step. The `.shim` file runs that same widget on every site.
 
 - To change your own copy, open Web chat in Shim and describe what you want in the sidebar.
 - New messages arrive through `api.db` live reads (`.subscribe(...)` at the end of a read), so there's no polling to tune.
