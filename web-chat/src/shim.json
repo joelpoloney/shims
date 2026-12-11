@@ -1,0 +1,109 @@
+{
+  "match": {
+    "hosts": [
+      "news.ycombinator.com"
+    ]
+  },
+  "intent": "A small chat widget in the corner of the page. Friends who share a chat server (a Supabase project they run themselves) talk in rooms; a room can be pinned to a site or to one page, so it shows first there (one room per fantasy league page, say). Anyone can share the page they're on into a room as a link. Joining is by invite code. It shows no presence, stays out of sign-in pages, and can be hidden per site.",
+  "connections": [
+    {
+      "name": "chat",
+      "engine": "supabase",
+      "storage": {
+        "tables": [
+          {
+            "name": "rooms",
+            "columns": [
+              {
+                "name": "id",
+                "type": "text",
+                "primaryKey": true
+              },
+              {
+                "name": "name",
+                "type": "text",
+                "notNull": true
+              },
+              {
+                "name": "place",
+                "type": "text"
+              },
+              {
+                "name": "invite_code",
+                "type": "text",
+                "notNull": true,
+                "unique": true
+              },
+              {
+                "name": "created_by",
+                "type": "text",
+                "notNull": true
+              },
+              {
+                "name": "created_at",
+                "type": "text"
+              }
+            ]
+          },
+          {
+            "name": "messages",
+            "columns": [
+              {
+                "name": "id",
+                "type": "integer",
+                "primaryKey": true
+              },
+              {
+                "name": "room_id",
+                "type": "text",
+                "notNull": true
+              },
+              {
+                "name": "author",
+                "type": "text",
+                "notNull": true
+              },
+              {
+                "name": "body",
+                "type": "text"
+              },
+              {
+                "name": "link_url",
+                "type": "text"
+              },
+              {
+                "name": "link_title",
+                "type": "text"
+              },
+              {
+                "name": "created_at",
+                "type": "text"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "rules": [
+    {
+      "id": "chat-widget",
+      "anchor": {
+        "primary": {
+          "kind": "css",
+          "value": "body"
+        }
+      },
+      "mutations": [
+        {
+          "kind": "script",
+          "handler": "chatWidget",
+          "mount": {
+            "strategy": "portal"
+          }
+        }
+      ]
+    }
+  ],
+  "id": "shim-1796940286057-fu9yid"
+}

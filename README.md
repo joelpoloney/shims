@@ -5,6 +5,7 @@ Things I've built with [Shim](https://shimbrowser.com), the browser that lets yo
 | | What it is |
 | --- | --- |
 | [Crate](crate) | A music-sourcing page for DJs: one search across Soundeo, Beatport, SoundCloud and YouTube, DJ play counts from 1001tracklists, and playlists shared with friends |
+| [Web chat](web-chat) | A chat in the corner of any site for you and your friends, with rooms pinned to a site or a page, on a Supabase project your group owns |
 
 ## Use one
 
