@@ -15,7 +15,7 @@ It is a global Shim *shim*: a change Shim makes to every site you visit, only in
 
 ## Install
 
-1. Install [Shim](https://shimbrowser.com). Live messages need a version newer than 0.8.0. On 0.8.0 the chat says it can't stay live yet.
+1. Install [Shim](https://shimbrowser.com). Live messages need version 0.9.0 or newer.
 2. Download [`web-chat.shim`](web-chat.shim) from this folder.
 3. In Shim, open the Library, choose **Import**, and pick the file.
 
